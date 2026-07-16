@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fermat vs Euler · Restos de potencias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0b0d; --card:#14161a; --border:#22252b;
+  --txt:#e8e6e1; --txt2:#8a8f98;
+  --amber:#ffb020; --green:#3ddc84; --red:#ff5470; --blue:#4da3ff;
+  font-size:100%;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent; margin:0; padding:0;}
+body{
+  background:#0a0b0d;
+  background-image:radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size:24px 24px;
+  color:var(--txt);
+  font-family:'Space Grotesk',sans-serif;
+  min-height:100vh;
+  padding-bottom:40px;
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+sup{font-size:0.7em;}
+header{
+  position:sticky; top:0; z-index:10;
+  background:rgba(10,11,13,0.95); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--border);
+  padding:10px 14px;
+  display:flex; align-items:center; gap:10px;
+}
+.fontctl{display:flex; gap:6px;}
+.fontctl button{
+  width:34px; height:34px; border-radius:9px;
+  background:var(--card); border:1px solid var(--border);
+  color:var(--txt2); font-family:'Space Grotesk'; font-weight:700; font-size:0.9rem;
+  cursor:pointer;
+}
+header h1{font-size:1rem; font-weight:700; flex:1; text-align:center;}
+.stats{display:flex; gap:10px; font-size:0.85rem;}
+.stats span{color:var(--amber); font-weight:600;}
+.wrap{max-width:640px; margin:0 auto; padding:16px;}
+.card{
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:18px; margin-bottom:14px;
+  transition:border-color 0.2s;
+}
+.btn{
+  display:block; width:100%;
+  padding:14px 16px; margin-top:10px;
+  border-radius:12px; border:1px solid var(--border);
+  background:var(--card); color:var(--txt);
+  font-family:'Space Grotesk'; font-size:1rem; font-weight:500;
+  cursor:pointer; min-height:44px;
+  transition:all 0.18s; text-align:left;
+}
+.btn:active{transform:scale(0.98);}
+.btn-amber{background:var(--amber); color:#0a0b0d; font-weight:700; border-color:var(--amber); text-align:center;}
+.btn-ghost{background:transparent; text-align:center; color:var(--txt2);}
+.btn.ok{border-color:var(--green); background:rgba(61,220,132,0.12); color:var(--green);}
+.btn.bad{border-color:var(--red); background:rgba(255,84,112,0.12); color:var(--red);}
+.enun{
+  font-size:1.15rem; text-align:center; padding:14px 0;
+  font-family:'IBM Plex Mono',monospace; font-weight:600;
+}
+.fase-titulo{font-size:0.8rem; color:var(--txt2); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;}
+.pregunta{font-size:1.02rem; margin-bottom:6px; line-height:1.5;}
+.hint{font-size:0.85rem; color:var(--txt2); margin-top:8px; line-height:1.5;}
+.explica{
+  margin-top:12px; padding:12px; border-radius:10px;
+  font-size:0.9rem; line-height:1.55;
+}
+.explica.ok{background:rgba(61,220,132,0.1); border:1px solid rgba(61,220,132,0.3); color:#c9f5dd;}
+.explica.bad{background:rgba(255,84,112,0.1); border:1px solid rgba(255,84,112,0.3); color:#ffd6de;}
+.inputrow{display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap;}
+.inputrow label{font-family:'IBM Plex Mono'; font-size:0.95rem; color:var(--txt2);}
+input[type=number]{
+  background:#0d0f12; border:1px solid var(--border); border-radius:10px;
+  color:var(--txt); font-family:'IBM Plex Mono'; font-size:1.05rem;
+  padding:10px 12px; width:110px; text-align:center; min-height:44px;
+}
+input:focus{outline:none; border-color:var(--amber);}
+input.ok{border-color:var(--green);}
+input.bad{border-color:var(--red);}
+.mapa{display:grid; grid-template-columns:repeat(5,1fr); gap:10px;}
+.nodo{
+  aspect-ratio:1; border-radius:12px;
+  background:var(--card); border:1px solid var(--border);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  cursor:pointer; font-weight:700; font-size:1rem;
+  position:relative; transition:all 0.18s;
+}
+.nodo small{font-size:0.6rem; color:var(--txt2); font-weight:400;}
+.nodo.done{border-color:var(--green); color:var(--green);}
+.nodo.done small{color:var(--green); opacity:0.7;}
+.nodo .star{position:absolute; top:3px; right:5px; font-size:0.65rem;}
+.progress{height:8px; background:var(--card); border-radius:6px; overflow:hidden; margin:12px 0;}
+.progress div{height:100%; background:var(--amber); border-radius:6px; transition:width 0.4s;}
+.recap{font-family:'IBM Plex Mono'; font-size:0.88rem; line-height:1.9; color:#cfd3da;}
+.recap b{color:var(--amber);}
+.hidden{display:none;}
+.leyenda{display:flex; gap:14px; font-size:0.8rem; color:var(--txt2); margin:10px 0 14px; flex-wrap:wrap;}
+.modal-bg{
+  position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:50;
+  display:flex; align-items:center; justify-content:center; padding:16px;
+}
+.modal{
+  background:var(--card); border:1px solid var(--border); border-radius:16px;
+  max-width:560px; width:100%; max-height:85vh; overflow-y:auto; padding:22px;
+  font-size:0.92rem; line-height:1.6;
+}
+.modal h2{font-size:1.1rem; margin-bottom:10px; color:var(--amber);}
+.modal h3{font-size:0.95rem; margin:16px 0 6px; color:var(--blue);}
+.modal p{margin-bottom:8px; color:#cfd3da;}
+.topbtns{display:flex; gap:8px; margin-bottom:14px;}
+.topbtns .btn{margin-top:0; width:auto; flex:1; padding:10px; font-size:0.88rem; text-align:center;}
+</style>
+</head>
+<body>
+<header>
+  <div class="fontctl">
+    <button id="fMinus">A−</button>
+    <button id="fPlus">A+</button>
+  </div>
+  <h1>Fermat vs Euler</h1>
+  <div class="stats"><span id="xp">⚡0</span><span id="racha">🔥0</span></div>
+</header>
+
+<div class="wrap">
+
+  <div id="pantallaMapa">
+    <div class="topbtns">
+      <button class="btn btn-ghost" id="btnTeoria">📖 Método</button>
+      <button class="btn btn-ghost" id="btnReset">🗑 Reiniciar</button>
+    </div>
+    <div class="leyenda">
+      <span>25 Fermat + 25 Euler, mezclados</span><span>⭐ examen real</span>
+    </div>
+    <div class="progress"><div id="barra" style="width:0%"></div></div>
+    <div class="mapa" id="mapa"></div>
+  </div>
+
+  <div id="pantallaEj" class="hidden">
+    <button class="btn btn-ghost" id="btnVolver" style="margin:0 0 12px;">← Volver al mapa</button>
+    <div class="card">
+      <span id="ejNum" style="font-size:0.8rem; color:var(--txt2);"></span>
+      <div class="enun" id="enunciado"></div>
+    </div>
+    <div class="card" id="faseCard">
+      <div class="fase-titulo" id="faseTitulo"></div>
+      <div class="pregunta" id="fasePregunta"></div>
+      <div id="faseCuerpo"></div>
+      <div id="faseFeedback"></div>
+    </div>
+  </div>
+
+  <div id="pantallaRecap" class="hidden">
+    <div class="card" style="border-color:var(--green);">
+      <div class="fase-titulo" style="color:var(--green);">✔ Ejercicio completado</div>
+      <div class="recap" id="recapCuerpo"></div>
+      <button class="btn btn-amber" id="btnSiguiente">Siguiente ejercicio →</button>
+      <button class="btn btn-ghost" id="btnMapa2">Volver al mapa</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-bg hidden" id="modalTeoria">
+  <div class="modal">
+    <h2>📖 Método: restos de potencias grandes</h2>
+    <p>Queremos calcular <span class="mono">a<sup>k</sup> mod n</span> con k enorme. El truco es encontrar un exponente <b>e</b> tal que <span class="mono">a<sup>e</sup> ≡ 1 (mod n)</span>.</p>
+    <h3>Paso 1 · ¿Fermat o Euler?</h3>
+    <p>• Si <b>n es primo</b> y no divide a a → <b>Pequeño teorema de Fermat</b>: <span class="mono">a<sup>n−1</sup> ≡ 1 (mod n)</span>. Exponente clave: <b>e = n − 1</b>.</p>
+    <p>• Si <b>n es compuesto</b> pero <span class="mono">gcd(a,n)=1</span> → <b>Teorema de Euler</b>: <span class="mono">a<sup>φ(n)</sup> ≡ 1 (mod n)</span>. Exponente clave: <b>e = φ(n)</b>.</p>
+    <p>Fermat es el caso particular de Euler cuando n es primo, porque φ(p) = p−1.</p>
+    <h3>Paso 2 · Calcular e</h3>
+    <p>Con Fermat es directo: e = n − 1.</p>
+    <p>Con Euler hay que factorizar n y usar las reglas de φ:</p>
+    <p class="mono">φ(p) = p−1 · φ(p<sup>k</sup>) = p<sup>k</sup> − p<sup>k−1</sup> · φ(m·n) = φ(m)·φ(n) si gcd(m,n)=1</p>
+    <p>Ejemplos: φ(10)=φ(2)·φ(5)=1·4=4 · φ(8)=8−4=4 · φ(12)=φ(4)·φ(3)=2·2=4</p>
+    <h3>Paso 3 · Reducir el exponente</h3>
+    <p>Divide k entre e: <span class="mono">k = e·q + r</span>. Entonces:</p>
+    <p class="mono">a<sup>k</sup> = (a<sup>e</sup>)<sup>q</sup> · a<sup>r</sup> ≡ 1<sup>q</sup> · a<sup>r</sup> ≡ a<sup>r</sup> (mod n)</p>
+    <h3>Paso 4 · Rematar</h3>
+    <p>Calcula <span class="mono">a<sup>r</sup> mod n</span> a mano (r ya es pequeño). Ojo: si <b>r = 0</b>, el resultado es <b>1</b>.</p>
+    <p style="margin-top:10px;"><b>Ejemplo estrella (examen real):</b> 2<sup>1000</sup> mod 13. Como 13 es primo → Fermat, e = 12. 1000 = 12·83 + 4 → 2<sup>1000</sup> ≡ 2<sup>4</sup> = 16 ≡ 3 (mod 13).</p>
+    <button class="btn btn-amber" id="btnCerrarTeoria" style="margin-top:16px;">Cerrar</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ===================== BANCO ===================== */
+const BANK = [{"tipo": "F", "a": 2, "k": 1000, "n": 13, "e": 12, "q": 83, "r": 4, "sol": 3, "star": true, "phifac": null}, {"tipo": "E", "a": 7, "k": 191, "n": 18, "e": 6, "q": 31, "r": 5, "sol": 13, "star": false, "phifac": "2x3^2"}, {"tipo": "F", "a": 7, "k": 309, "n": 19, "e": 18, "q": 17, "r": 3, "sol": 1, "star": false, "phifac": null}, {"tipo": "E", "a": 3, "k": 661, "n": 22, "e": 10, "q": 66, "r": 1, "sol": 3, "star": false, "phifac": "2x11"}, {"tipo": "F", "a": 8, "k": 402, "n": 5, "e": 4, "q": 100, "r": 2, "sol": 4, "star": false, "phifac": null}, {"tipo": "F", "a": 6, "k": 257, "n": 17, "e": 16, "q": 16, "r": 1, "sol": 6, "star": false, "phifac": null}, {"tipo": "F", "a": 6, "k": 716, "n": 11, "e": 10, "q": 71, "r": 6, "sol": 5, "star": false, "phifac": null}, {"tipo": "F", "a": 10, "k": 2101, "n": 7, "e": 6, "q": 350, "r": 1, "sol": 3, "star": false, "phifac": null}, {"tipo": "F", "a": 3, "k": 182, "n": 19, "e": 18, "q": 10, "r": 2, "sol": 9, "star": false, "phifac": null}, {"tipo": "E", "a": 4, "k": 1281, "n": 15, "e": 8, "q": 160, "r": 1, "sol": 4, "star": false, "phifac": "3x5"}, {"tipo": "F", "a": 8, "k": 210, "n": 17, "e": 16, "q": 13, "r": 2, "sol": 13, "star": false, "phifac": null}, {"tipo": "E", "a": 2, "k": 251, "n": 9, "e": 6, "q": 41, "r": 5, "sol": 5, "star": false, "phifac": "3^2"}, {"tipo": "E", "a": 11, "k": 1430, "n": 18, "e": 6, "q": 238, "r": 2, "sol": 13, "star": false, "phifac": "2x3^2"}, {"tipo": "E", "a": 5, "k": 892, "n": 18, "e": 6, "q": 148, "r": 4, "sol": 13, "star": false, "phifac": "2x3^2"}, {"tipo": "F", "a": 4, "k": 499, "n": 7, "e": 6, "q": 83, "r": 1, "sol": 4, "star": false, "phifac": null}, {"tipo": "F", "a": 8, "k": 2470, "n": 11, "e": 10, "q": 247, "r": 0, "sol": 1, "star": false, "phifac": null}, {"tipo": "E", "a": 13, "k": 390, "n": 14, "e": 6, "q": 65, "r": 0, "sol": 1, "star": false, "phifac": "2x7"}, {"tipo": "F", "a": 10, "k": 2287, "n": 19, "e": 18, "q": 127, "r": 1, "sol": 10, "star": false, "phifac": null}, {"tipo": "E", "a": 7, "k": 74, "n": 18, "e": 6, "q": 12, "r": 2, "sol": 13, "star": false, "phifac": "2x3^2"}, {"tipo": "E", "a": 13, "k": 1060, "n": 8, "e": 4, "q": 265, "r": 0, "sol": 1, "star": false, "phifac": "2^3"}, {"tipo": "E", "a": 13, "k": 283, "n": 25, "e": 20, "q": 14, "r": 3, "sol": 22, "star": false, "phifac": "5^2"}, {"tipo": "F", "a": 10, "k": 436, "n": 19, "e": 18, "q": 24, "r": 4, "sol": 6, "star": false, "phifac": null}, {"tipo": "F", "a": 4, "k": 1090, "n": 11, "e": 10, "q": 109, "r": 0, "sol": 1, "star": false, "phifac": null}, {"tipo": "E", "a": 5, "k": 1345, "n": 12, "e": 4, "q": 336, "r": 1, "sol": 5, "star": false, "phifac": "2^2x3"}, {"tipo": "F", "a": 6, "k": 351, "n": 13, "e": 12, "q": 29, "r": 3, "sol": 8, "star": false, "phifac": null}, {"tipo": "E", "a": 11, "k": 1372, "n": 12, "e": 4, "q": 343, "r": 0, "sol": 1, "star": false, "phifac": "2^2x3"}, {"tipo": "F", "a": 6, "k": 1083, "n": 19, "e": 18, "q": 60, "r": 3, "sol": 7, "star": false, "phifac": null}, {"tipo": "E", "a": 9, "k": 644, "n": 20, "e": 8, "q": 80, "r": 4, "sol": 1, "star": false, "phifac": "2^2x5"}, {"tipo": "F", "a": 3, "k": 200, "n": 11, "e": 10, "q": 20, "r": 0, "sol": 1, "star": true, "phifac": null}, {"tipo": "F", "a": 6, "k": 1937, "n": 13, "e": 12, "q": 161, "r": 5, "sol": 2, "star": false, "phifac": null}, {"tipo": "F", "a": 3, "k": 456, "n": 7, "e": 6, "q": 76, "r": 0, "sol": 1, "star": true, "phifac": null}, {"tipo": "F", "a": 10, "k": 188, "n": 7, "e": 6, "q": 31, "r": 2, "sol": 2, "star": false, "phifac": null}, {"tipo": "E", "a": 5, "k": 989, "n": 26, "e": 12, "q": 82, "r": 5, "sol": 5, "star": false, "phifac": "2x13"}, {"tipo": "E", "a": 11, "k": 1140, "n": 15, "e": 8, "q": 142, "r": 4, "sol": 1, "star": false, "phifac": "3x5"}, {"tipo": "E", "a": 3, "k": 1055, "n": 10, "e": 4, "q": 263, "r": 3, "sol": 7, "star": false, "phifac": "2x5"}, {"tipo": "F", "a": 9, "k": 1700, "n": 7, "e": 6, "q": 283, "r": 2, "sol": 4, "star": false, "phifac": null}, {"tipo": "E", "a": 7, "k": 1164, "n": 26, "e": 12, "q": 97, "r": 0, "sol": 1, "star": false, "phifac": "2x13"}, {"tipo": "E", "a": 3, "k": 803, "n": 8, "e": 4, "q": 200, "r": 3, "sol": 3, "star": false, "phifac": "2^3"}, {"tipo": "E", "a": 9, "k": 1185, "n": 14, "e": 6, "q": 197, "r": 3, "sol": 1, "star": false, "phifac": "2x7"}, {"tipo": "F", "a": 2, "k": 999, "n": 11, "e": 10, "q": 99, "r": 9, "sol": 6, "star": true, "phifac": null}, {"tipo": "F", "a": 7, "k": 1488, "n": 5, "e": 4, "q": 372, "r": 0, "sol": 1, "star": false, "phifac": null}, {"tipo": "F", "a": 2, "k": 1372, "n": 7, "e": 6, "q": 228, "r": 4, "sol": 2, "star": false, "phifac": null}, {"tipo": "F", "a": 3, "k": 1636, "n": 5, "e": 4, "q": 409, "r": 0, "sol": 1, "star": false, "phifac": null}, {"tipo": "F", "a": 3, "k": 975, "n": 5, "e": 4, "q": 243, "r": 3, "sol": 2, "star": false, "phifac": null}, {"tipo": "E", "a": 11, "k": 1085, "n": 8, "e": 4, "q": 271, "r": 1, "sol": 3, "star": false, "phifac": "2^3"}, {"tipo": "E", "a": 13, "k": 205, "n": 9, "e": 6, "q": 34, "r": 1, "sol": 4, "star": false, "phifac": "3^2"}, {"tipo": "E", "a": 7, "k": 1221, "n": 9, "e": 6, "q": 203, "r": 3, "sol": 1, "star": false, "phifac": "3^2"}, {"tipo": "E", "a": 7, "k": 449, "n": 18, "e": 6, "q": 74, "r": 5, "sol": 13, "star": false, "phifac": "2x3^2"}, {"tipo": "E", "a": 3, "k": 258, "n": 16, "e": 8, "q": 32, "r": 2, "sol": 9, "star": false, "phifac": "2^4"}, {"tipo": "E", "a": 9, "k": 1143, "n": 25, "e": 20, "q": 57, "r": 3, "sol": 4, "star": false, "phifac": "5^2"}];
+
+/* ===================== UTILIDADES ===================== */
+function gcd(a,b){while(b){var t=a%b;a=b;b=t;}return a;}
+function modPow(a,e,n){let r=1n,b=BigInt(a)%BigInt(n),k=BigInt(e),m=BigInt(n);while(k>0n){if(k&1n)r=r*b%m;b=b*b%m;k>>=1n;}return Number(r);}
+function facHtml(s){ return s.split('x').map(t=>t.replace(/(\d+)\^(\d+)/,'$1<sup>$2</sup>')).join('·'); }
+
+/* ===================== ESTADO ===================== */
+const KEY='fermateuler_estado';
+let estado = {xp:0, racha:0, hechos:{}, fs:100};
+try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && typeof s==='object') estado = Object.assign(estado, s); }catch(e){}
+function guardar(){ localStorage.setItem(KEY, JSON.stringify(estado)); }
+function pintarStats(){
+  document.getElementById('xp').textContent = '⚡' + estado.xp;
+  document.getElementById('racha').textContent = '🔥' + estado.racha;
+}
+
+function aplicarFuente(){ document.documentElement.style.fontSize = estado.fs + '%'; }
+document.getElementById('fMinus').onclick = function(){ estado.fs = Math.max(70, estado.fs-10); aplicarFuente(); guardar(); };
+document.getElementById('fPlus').onclick  = function(){ estado.fs = Math.min(160, estado.fs+10); aplicarFuente(); guardar(); };
+aplicarFuente();
+
+/* ===================== MAPA ===================== */
+const mapa = document.getElementById('mapa');
+function pintarMapa(){
+  mapa.innerHTML = '';
+  let done = 0;
+  BANK.forEach(function(ex,i){
+    const d = document.createElement('div');
+    d.className = 'nodo' + (estado.hechos[i] ? ' done' : '');
+    d.innerHTML = (ex.star ? '<span class="star">⭐</span>' : '') + (i+1) + '<small>' + (estado.hechos[i] ? (ex.tipo==='F'?'Fermat':'Euler') : '?') + '</small>';
+    d.onclick = function(){ abrirEjercicio(i); };
+    mapa.appendChild(d);
+    if(estado.hechos[i]) done++;
+  });
+  document.getElementById('barra').style.width = (done/BANK.length*100) + '%';
+}
+pintarMapa(); pintarStats();
+
+/* ===================== EJERCICIO ===================== */
+let actual = 0, fase = 0, fallosFase = false;
+const pMapa = document.getElementById('pantallaMapa');
+const pEj = document.getElementById('pantallaEj');
+const pRecap = document.getElementById('pantallaRecap');
+
+function mostrar(p){ [pMapa,pEj,pRecap].forEach(function(x){x.classList.add('hidden');}); p.classList.remove('hidden'); window.scrollTo(0,0); }
+
+function abrirEjercicio(i){
+  actual = i; fase = 0;
+  const ex = BANK[i];
+  document.getElementById('ejNum').innerHTML = 'Ejercicio ' + (i+1) + ' de ' + BANK.length + (ex.star ? ' · ⭐ examen real' : '');
+  document.getElementById('enunciado').innerHTML = 'Calcula el resto de ' + ex.a + '<sup>' + ex.k + '</sup> mod ' + ex.n;
+  mostrar(pEj);
+  pintarFase();
+}
+document.getElementById('btnVolver').onclick = function(){ pintarMapa(); mostrar(pMapa); };
+document.getElementById('btnMapa2').onclick = function(){ pintarMapa(); mostrar(pMapa); };
+document.getElementById('btnSiguiente').onclick = function(){
+  let next = -1;
+  for(let j=1;j<=BANK.length;j++){ const c=(actual+j)%BANK.length; if(!estado.hechos[c]){ next=c; break; } }
+  if(next===-1){ pintarMapa(); mostrar(pMapa); } else abrirEjercicio(next);
+};
+
+function acierto(pts){ estado.xp += pts; estado.racha += 1; guardar(); pintarStats(); }
+function fallo(){ estado.racha = 0; guardar(); pintarStats(); }
+
+function setFeedback(ok, html){
+  const f = document.getElementById('faseFeedback');
+  f.innerHTML = '<div class="explica ' + (ok?'ok':'bad') + '">' + html + '</div>' +
+    (ok ? '<button class="btn btn-amber" id="btnCont">Continuar →</button>' : '');
+  if(ok){ document.getElementById('btnCont').onclick = function(){ fase++; pintarFase(); }; }
+}
+
+function pintarFase(){
+  const ex = BANK[actual];
+  const t = document.getElementById('faseTitulo');
+  const p = document.getElementById('fasePregunta');
+  const c = document.getElementById('faseCuerpo');
+  document.getElementById('faseFeedback').innerHTML = '';
+  fallosFase = false;
+
+  if(fase === 0){
+    t.textContent = 'Fase 1 · ¿Qué teorema aplicamos?';
+    p.innerHTML = 'Mira el módulo <b class="mono">n = ' + ex.n + '</b> y la base <b class="mono">a = ' + ex.a + '</b>. ¿Qué teorema toca?';
+    c.innerHTML = '';
+    const ops = [
+      {id:'F', txt:'Pequeño teorema de Fermat — porque n es primo'},
+      {id:'E', txt:'Teorema de Euler — porque n es compuesto y gcd(a,n)=1'},
+      {id:'N', txt:'Ninguno de los dos se puede aplicar'}
+    ];
+    ops.forEach(function(o){
+      const b = document.createElement('button');
+      b.className = 'btn'; b.innerHTML = o.txt;
+      b.onclick = function(){
+        const correcto = o.id === ex.tipo;
+        if(correcto){
+          b.classList.add('ok');
+          if(!fallosFase) acierto(10);
+          const msg = ex.tipo==='F'
+            ? ex.n + ' es <b>primo</b> y no divide a ' + ex.a + ', así que aplicamos <b>Fermat</b>: ' + ex.a + '<sup>' + (ex.n-1) + '</sup> ≡ 1 (mod ' + ex.n + ').'
+            : ex.n + ' <b>no es primo</b> (' + ex.n + ' = ' + facHtml(ex.phifac) + '), pero gcd(' + ex.a + ',' + ex.n + ') = 1, así que aplicamos <b>Euler</b>: ' + ex.a + '<sup>φ(' + ex.n + ')</sup> ≡ 1 (mod ' + ex.n + ').';
+          setFeedback(true, msg);
+        } else {
+          b.classList.add('bad'); fallosFase = true; fallo();
+          const pista = ex.tipo==='F'
+            ? 'Pista: intenta dividir ' + ex.n + ' por 2, 3, 5, 7… no encontrarás ningún divisor.'
+            : 'Pista: ' + ex.n + ' se puede factorizar. ¿Y cuánto vale gcd(' + ex.a + ',' + ex.n + ')?';
+          setFeedback(false, 'No es ese. ' + pista);
+        }
+      };
+      c.appendChild(b);
+    });
+  }
+
+  else if(fase === 1){
+    const esF = ex.tipo==='F';
+    t.textContent = 'Fase 2 · El exponente clave';
+    p.innerHTML = esF
+      ? 'Con Fermat, el exponente que "vale 1" es <b class="mono">e = p − 1</b>. Calcula e para p = ' + ex.n + ':'
+      : 'Con Euler, el exponente que "vale 1" es <b class="mono">e = φ(' + ex.n + ')</b>. Calcúlalo:';
+    c.innerHTML = '<div class="inputrow"><label>e =</label><input type="number" id="inpE" inputmode="numeric"></div>' +
+      (esF ? '' : '<div class="hint">Recuerda: φ(p)=p−1 · φ(p<sup>k</sup>)=p<sup>k</sup>−p<sup>k−1</sup> · φ(m·n)=φ(m)·φ(n) si son coprimos. Aquí ' + ex.n + ' = ' + facHtml(ex.phifac) + '.</div>') +
+      '<button class="btn btn-amber" id="btnCheck1">Comprobar</button>';
+    document.getElementById('btnCheck1').onclick = function(){
+      const v = parseInt(document.getElementById('inpE').value,10);
+      const inp = document.getElementById('inpE');
+      if(v === ex.e){
+        inp.className='ok';
+        if(!fallosFase) acierto(10);
+        setFeedback(true, 'Exacto: <b class="mono">e = ' + ex.e + '</b>. Eso significa que ' + ex.a + '<sup>' + ex.e + '</sup> ≡ 1 (mod ' + ex.n + ').');
+      } else {
+        inp.className='bad'; fallosFase=true; fallo();
+        setFeedback(false, (esF ? 'Ojo, es simplemente p − 1 = ' + ex.n + ' − 1.' : 'Repasa las reglas de φ con la factorización de la pista.'));
+      }
+    };
+  }
+
+  else if(fase === 2){
+    t.textContent = 'Fase 3 · Reducir el exponente';
+    p.innerHTML = 'Divide el exponente grande entre e: <b class="mono">' + ex.k + ' = ' + ex.e + '·q + r</b> (con 0 ≤ r &lt; ' + ex.e + ').';
+    c.innerHTML = '<div class="inputrow"><label>q =</label><input type="number" id="inpQ" inputmode="numeric"><label>r =</label><input type="number" id="inpR" inputmode="numeric"></div>' +
+      '<button class="btn btn-amber" id="btnCheck2">Comprobar</button>';
+    document.getElementById('btnCheck2').onclick = function(){
+      const q = parseInt(document.getElementById('inpQ').value,10);
+      const r = parseInt(document.getElementById('inpR').value,10);
+      const iq = document.getElementById('inpQ'), ir = document.getElementById('inpR');
+      const okQ = q===ex.q, okR = r===ex.r;
+      iq.className = okQ?'ok':'bad'; ir.className = okR?'ok':'bad';
+      if(okQ && okR){
+        if(!fallosFase) acierto(15);
+        setFeedback(true, ex.k + ' = ' + ex.e + '·' + ex.q + ' + ' + ex.r + '. Por tanto:<br><span class="mono">' + ex.a + '<sup>' + ex.k + '</sup> = (' + ex.a + '<sup>' + ex.e + '</sup>)<sup>' + ex.q + '</sup> · ' + ex.a + '<sup>' + ex.r + '</sup> ≡ 1<sup>' + ex.q + '</sup> · ' + ex.a + '<sup>' + ex.r + '</sup> ≡ ' + ex.a + '<sup>' + ex.r + '</sup> (mod ' + ex.n + ')</span>');
+      } else {
+        fallosFase=true; fallo();
+        setFeedback(false, 'Revisa la división entera: ¿cuántas veces cabe ' + ex.e + ' en ' + ex.k + ' y qué sobra? Comprueba que e·q + r = ' + ex.k + '.');
+      }
+    };
+  }
+
+  else if(fase === 3){
+    t.textContent = 'Fase 4 · Rematar';
+    p.innerHTML = 'Ya solo queda calcular <b class="mono">' + ex.a + '<sup>' + ex.r + '</sup> mod ' + ex.n + '</b>. ¿Cuál es el resto final?' +
+      (ex.r===0 ? '<div class="hint">⚠ Fíjate bien en el valor de r…</div>' : '');
+    c.innerHTML = '<div class="inputrow"><label>resto =</label><input type="number" id="inpS" inputmode="numeric"></div>' +
+      '<button class="btn btn-amber" id="btnCheck3">Comprobar</button>';
+    document.getElementById('btnCheck3').onclick = function(){
+      const v = parseInt(document.getElementById('inpS').value,10);
+      const inp = document.getElementById('inpS');
+      if(v === ex.sol){
+        inp.className='ok';
+        if(!fallosFase) acierto(15);
+        estado.hechos[actual] = true; guardar();
+        pintarRecap();
+      } else {
+        inp.className='bad'; fallosFase=true; fallo();
+        const potencia = Math.pow(ex.a, ex.r);
+        setFeedback(false, ex.r===0
+          ? 'Recuerda: cualquier número elevado a 0 es 1.'
+          : 'Calcula ' + ex.a + '<sup>' + ex.r + '</sup> = ' + potencia + ' y reduce módulo ' + ex.n + ' (resta múltiplos de ' + ex.n + ').');
+      }
+    };
+  }
+}
+
+/* ===================== RECAP ===================== */
+function pintarRecap(){
+  const ex = BANK[actual];
+  const teo = ex.tipo==='F' ? 'Fermat (n = ' + ex.n + ' primo)' : 'Euler (n = ' + ex.n + ' compuesto, gcd(' + ex.a + ',' + ex.n + ')=1)';
+  const potencia = Math.pow(ex.a, ex.r);
+  const html = '<b>' + ex.a + '<sup>' + ex.k + '</sup> mod ' + ex.n + '</b><br>' +
+    '1️⃣ Teorema: ' + teo + '<br>' +
+    '2️⃣ Exponente clave: e = ' + (ex.tipo==='F' ? ex.n + '−1 = ' : 'φ(' + ex.n + ') = ') + ex.e + '<br>' +
+    '3️⃣ División: ' + ex.k + ' = ' + ex.e + '·' + ex.q + ' + ' + ex.r + '<br>' +
+    '4️⃣ ' + ex.a + '<sup>' + ex.k + '</sup> ≡ ' + ex.a + '<sup>' + ex.r + '</sup>' + (ex.r>0 ? ' = ' + potencia : ' = 1') + ' ≡ <b>' + ex.sol + '</b> (mod ' + ex.n + ')';
+  document.getElementById('recapCuerpo').innerHTML = html;
+  mostrar(pRecap);
+}
+
+/* ===================== TEORÍA Y RESET ===================== */
+document.getElementById('btnTeoria').onclick = function(){ document.getElementById('modalTeoria').classList.remove('hidden'); };
+document.getElementById('btnCerrarTeoria').onclick = function(){ document.getElementById('modalTeoria').classList.add('hidden'); };
+document.getElementById('btnReset').onclick = function(){
+  if(confirm('¿Borrar todo el progreso, XP y racha?')){
+    estado = {xp:0, racha:0, hechos:{}, fs:estado.fs};
+    guardar(); pintarStats(); pintarMapa();
+  }
+};
+</script>
+</body>
+</html>
