@@ -35,11 +35,12 @@ header{
 }
 .fontctl{display:flex; gap:6px;}
 .fontctl button{
-  width:34px; height:34px; border-radius:9px;
-  background:var(--card); border:1px solid var(--border);
-  color:var(--txt2); font-family:'Space Grotesk'; font-weight:700; font-size:0.9rem;
+  width:44px; height:44px; border-radius:10px;
+  background:var(--card); border:1px solid var(--amber);
+  color:var(--amber); font-family:'Space Grotesk'; font-weight:700; font-size:1rem;
   cursor:pointer;
 }
+.fontctl button:active{transform:scale(0.95); background:var(--amber); color:#0a0b0d;}
 header h1{font-size:1rem; font-weight:700; flex:1; text-align:center;}
 .stats{display:flex; gap:10px; font-size:0.85rem;}
 .stats span{color:var(--amber); font-weight:600;}
@@ -102,7 +103,7 @@ input.bad{border-color:var(--red);}
 .progress div{height:100%; background:var(--amber); border-radius:6px; transition:width 0.4s;}
 .recap{font-family:'IBM Plex Mono'; font-size:0.88rem; line-height:1.9; color:#cfd3da;}
 .recap b{color:var(--amber);}
-.hidden{display:none;}
+.hidden{display:none !important;}
 .leyenda{display:flex; gap:14px; font-size:0.8rem; color:var(--txt2); margin:10px 0 14px; flex-wrap:wrap;}
 .modal-bg{
   position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:50;
